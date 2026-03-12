@@ -1,0 +1,672 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Superhero & Gaming Puzzle - Muhammad Usman Channa</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&family=Reem+Kufi:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: white;
+            overflow: hidden;
+            touch-action: none;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        .splash-anim { animation: fadeIn 1.5s ease-out forwards; }
+        .name-glow {
+            text-shadow: 0 0 10px #3b82f6, 0 0 20px #3b82f6, 0 0 30px #60a5fa;
+            animation: pulse-glow 3s infinite;
+        }
+
+        .puzzle-piece {
+            position: absolute;
+            background-size: 300% 300%;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            border: 2px solid rgba(59, 130, 246, 0.6);
+            border-radius: 4px;
+            z-index: 10;
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            touch-action: none;
+        }
+
+        .puzzle-piece:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 20px rgba(59, 130, 246, 0.6);
+            border-color: #60a5fa;
+        }
+
+        .puzzle-piece.placed {
+            cursor: default;
+            z-index: 1;
+            box-shadow: none;
+            border: none;
+            pointer-events: none;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        .snap-effect {
+            animation: snapPop 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes snapPop {
+            0% { transform: scale(0.5) rotate(-10deg); opacity: 0; }
+            50% { transform: scale(1.15) rotate(5deg); }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+        }
+
+        .grid-slot {
+            border: 2px dashed rgba(59, 130, 246, 0.5);
+            position: relative;
+            background: rgba(30, 41, 59, 0.6);
+            border-radius: 4px;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+        
+        .grid-slot:hover:not(:has(.puzzle-piece)) {
+            background: rgba(59, 130, 246, 0.3);
+            border-color: #60a5fa;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+            transform: scale(0.98);
+        }
+
+        @keyframes fadeIn { from { opacity: 0; transform: scale(0.95); } to { opacity: 1; transform: scale(1); } }
+        @keyframes pulse-glow { 0% { text-shadow: 0 0 10px #3b82f6; } 50% { text-shadow: 0 0 25px #60a5fa, 0 0 10px #fff; } 100% { text-shadow: 0 0 10px #3b82f6; } }
+
+        .image-option {
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 3px solid transparent;
+        }
+        .image-option:hover {
+            transform: scale(1.05);
+            box-shadow: 0 10px 30px rgba(59, 130, 246, 0.5);
+        }
+        .image-option.selected {
+            border-color: #3b82f6;
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.8);
+        }
+        .image-option img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .inventory-piece {
+            transition: all 0.2s ease;
+        }
+        .inventory-piece:hover {
+            transform: scale(1.08);
+            z-index: 50;
+        }
+
+        .level-btn {
+            transition: all 0.3s ease;
+        }
+        .level-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(59, 130, 246, 0.4);
+        }
+        .level-btn.active {
+            background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.6);
+        }
+
+        .menu-card {
+            background: linear-gradient(135deg, rgba(30, 41, 59, 0.9) 0%, rgba(15, 23, 42, 0.9) 100%);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+            backdrop-filter: blur(10px);
+        }
+    </style>
+</head>
+<body class="h-screen w-screen flex flex-col">
+
+    <!-- === SCREEN 1: SPLASH === -->
+    <div id="splash-screen" class="absolute inset-0 z-50 flex flex-col items-center justify-center bg-slate-900">
+        <div class="w-32 h-32 mb-6 relative">
+            <div class="absolute inset-0 bg-blue-500 rounded-lg transform rotate-12 opacity-75 animate-pulse"></div>
+            <div class="absolute inset-0 bg-purple-500 rounded-lg transform -rotate-6 opacity-75 animate-pulse delay-75"></div>
+            <div class="absolute inset-2 bg-slate-800 rounded-md flex items-center justify-center">
+                <i class="fas fa-puzzle-piece text-4xl text-white"></i>
+            </div>
+        </div>
+        <h1 class="text-3xl md:text-4xl font-bold text-center px-4 font-['Reem_Kufi'] name-glow">
+            Muhammed Usman Channa
+        </h1>
+        <p class="mt-4 text-slate-400 text-sm animate-pulse">Superhero & Gaming Puzzles</p>
+        <button onclick="goToMainMenu()" class="mt-12 px-8 py-3 bg-gradient-to-r from-blue-600 to-purple-600 rounded-full font-bold shadow-lg hover:scale-105 transition transform">
+            Start Game
+        </button>
+    </div>
+
+    <!-- === SCREEN 2: MAIN MENU === -->
+    <div id="main-menu" class="hidden flex-col h-full p-6 overflow-y-auto">
+        <div class="text-center mb-8 mt-4">
+            <h1 class="text-3xl font-bold mb-2 font-['Reem_Kufi'] text-blue-400">Muhammed Usman Channa</h1>
+            <p class="text-slate-400">Puzzle Master</p>
+        </div>
+
+        <!-- Select Difficulty -->
+        <div class="menu-card rounded-2xl p-6 mb-6">
+            <h2 class="text-xl font-bold mb-4 flex items-center">
+                <i class="fas fa-layer-group mr-2 text-blue-400"></i>
+                Select Difficulty
+            </h2>
+            <div class="grid grid-cols-3 gap-3">
+                <button onclick="selectDifficulty('easy', this)" class="level-btn active bg-slate-700 py-4 rounded-xl font-bold">
+                    <div class="text-2xl mb-1">😊</div>
+                    <div>Easy</div>
+                </button>
+                <button onclick="selectDifficulty('medium', this)" class="level-btn bg-slate-700 py-4 rounded-xl font-bold">
+                    <div class="text-2xl mb-1">🤔</div>
+                    <div>Medium</div>
+                </button>
+                <button onclick="selectDifficulty('hard', this)" class="level-btn bg-slate-700 py-4 rounded-xl font-bold">
+                    <div class="text-2xl mb-1">😤</div>
+                    <div>Hard</div>
+                </button>
+            </div>
+        </div>
+
+        <!-- Select Level -->
+        <div class="menu-card rounded-2xl p-6 mb-6">
+            <h2 class="text-xl font-bold mb-4 flex items-center">
+                <i class="fas fa-trophy mr-2 text-yellow-400"></i>
+                Select Level
+            </h2>
+            <div class="grid grid-cols-3 gap-3" id="level-buttons">
+                <button onclick="selectLevel(1, this)" class="level-btn active bg-slate-700 py-3 rounded-xl font-bold">
+                    Level 1
+                </button>
+                <button onclick="selectLevel(2, this)" class="level-btn bg-slate-700 py-3 rounded-xl font-bold">
+                    Level 2
+                </button>
+                <button onclick="selectLevel(3, this)" class="level-btn bg-slate-700 py-3 rounded-xl font-bold">
+                    Level 3
+                </button>
+            </div>
+        </div>
+
+        <!-- Select Image -->
+        <div class="menu-card rounded-2xl p-6 mb-6">
+            <h2 class="text-xl font-bold mb-4 flex items-center">
+                <i class="fas fa-image mr-2 text-green-400"></i>
+                Select Image
+            </h2>
+            <div class="grid grid-cols-3 gap-3" id="image-grid">
+                <!-- Images will be inserted here -->
+            </div>
+            <div class="mt-4 bg-slate-700/50 rounded-xl p-4 text-center border-2 border-dashed border-slate-600 hover:border-blue-500 transition cursor-pointer" onclick="document.getElementById('file-input').click()">
+                <i class="fas fa-cloud-upload-alt text-2xl text-slate-400 mb-1"></i>
+                <p class="text-xs text-slate-300">Or upload your own</p>
+                <input type="file" id="file-input" accept="image/*" class="hidden" onchange="handleImageUpload(event)">
+            </div>
+        </div>
+
+        <!-- Game Mode -->
+        <div class="menu-card rounded-2xl p-6 mb-6">
+            <h2 class="text-xl font-bold mb-4 flex items-center">
+                <i class="fas fa-gamepad mr-2 text-purple-400"></i>
+                Game Mode
+            </h2>
+            <div class="space-y-3">
+                <div onclick="selectMode('simple', this)" class="mode-card bg-slate-700/50 p-4 rounded-xl border-2 border-blue-500 cursor-pointer hover:border-blue-400 transition flex items-center">
+                    <div class="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center mr-3">
+                        <i class="fas fa-user text-white"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold">Simple Mode</div>
+                        <div class="text-xs text-slate-400">Relaxing puzzle solving</div>
+                    </div>
+                </div>
+                <div onclick="selectMode('competitive', this)" class="mode-card bg-slate-700/50 p-4 rounded-xl border-2 border-slate-600 cursor-pointer hover:border-blue-400 transition flex items-center">
+                    <div class="w-12 h-12 rounded-full bg-red-600 flex items-center justify-center mr-3">
+                        <i class="fas fa-bolt text-white"></i>
+                    </div>
+                    <div>
+                        <div class="font-bold">Competitive AI</div>
+                        <div class="text-xs text-slate-400">Race against AI</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <button onclick="startGame()" class="w-full py-4 bg-gradient-to-r from-blue-600 to-purple-600 rounded-xl font-bold text-lg shadow-lg hover:from-blue-500 hover:to-purple-500 transition transform hover:scale-105">
+            <i class="fas fa-play mr-2"></i> Play Now
+        </button>
+    </div>
+
+    <!-- === SCREEN 3: GAME === -->
+    <div id="game-screen" class="hidden flex-col h-full relative">
+        <!-- Header -->
+        <div class="h-14 bg-slate-800 flex items-center justify-between px-4 shadow-md z-20">
+            <div class="flex items-center">
+                <button onclick="quitGame()" class="mr-3 text-slate-400 hover:text-white">
+                    <i class="fas fa-arrow-left"></i>
+                </button>
+                <div class="text-xs">
+                    <div class="font-bold text-blue-400">Muhammed Usman Channa</div>
+                    <div class="text-[10px] text-slate-500">Level <span id="current-level">1</span></div>
+                </div>
+            </div>
+            <div class="flex items-center space-x-2">
+                <button onclick="undoLastMove()" class="w-9 h-9 rounded-full bg-orange-500 hover:bg-orange-400 flex items-center justify-center shadow-lg text-white" title="Undo">
+                    <i class="fas fa-undo"></i>
+                </button>
+                <button onclick="useHelp()" class="w-9 h-9 rounded-full bg-yellow-500 hover:bg-yellow-400 flex items-center justify-center shadow-lg text-white" title="Help">
+                    <i class="fas fa-lightbulb"></i>
+                </button>
+                <button onclick="resetAllPieces()" class="w-9 h-9 rounded-full bg-slate-600 hover:bg-slate-500 flex items-center justify-center shadow-lg text-white" title="Reset">
+                    <i class="fas fa-redo"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Main Game Area -->
+        <div class="flex-1 relative overflow-hidden flex flex-col">
+            <div id="puzzle-grid" class="relative bg-slate-900 m-2 rounded-lg shadow-inner flex-grow flex items-center justify-center overflow-hidden">
+                <!-- Grid slots generated by JS -->
+            </div>
+
+            <div id="inventory-area" class="h-1/3 bg-slate-800 border-t border-slate-700 p-2 overflow-y-auto relative">
+                <div class="absolute top-0 left-0 w-full h-6 bg-gradient-to-b from-slate-800 to-transparent pointer-events-none z-10"></div>
+                <div id="inventory-container" class="flex flex-wrap justify-center gap-2 p-3 min-h-full content-start">
+                    <!-- Tiles generated by JS -->
+                </div>
+                <div class="absolute bottom-0 left-0 w-full h-6 bg-gradient-to-t from-slate-800 to-transparent pointer-events-none z-10"></div>
+            </div>
+        </div>
+
+        <!-- Competitive Progress Bar -->
+        <div id="comp-bar-container" class="hidden absolute top-14 left-0 w-full h-1.5 bg-slate-700 z-30">
+            <div id="comp-bar-fill" class="h-full bg-gradient-to-r from-red-500 to-orange-500 w-0 transition-all duration-500"></div>
+        </div>
+
+        <!-- Win Modal -->
+        <div id="win-modal" class="hidden absolute inset-0 z-50 bg-black/90 flex items-center justify-center p-6 text-center">
+            <div class="bg-slate-800 p-8 rounded-2xl border border-slate-600 shadow-2xl max-w-sm w-full">
+                <div class="text-6xl mb-4">🎉</div>
+                <h2 class="text-2xl font-bold text-white mb-2">Puzzle Solved!</h2>
+                <p id="win-message" class="text-slate-400 mb-6 text-sm">Great job!</p>
+                <div class="flex gap-3">
+                    <button onclick="nextLevel()" class="flex-1 py-3 bg-blue-600 rounded-xl font-bold hover:bg-blue-500">Next Level</button>
+                    <button onclick="quitGame()" class="flex-1 py-3 bg-slate-600 rounded-xl font-bold hover:bg-slate-500">Menu</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // === PRE-LOADED IMAGES ===
+        const preloadedImages = [
+            { name: "Spider-Man", url: "https://images.unsplash.com/photo-1635805737707-575885ab0820?w=600&h=600&fit=crop" },
+            { name: "Batman", url: "https://images.unsplash.com/photo-1478720568477-152d9b164e26?w=600&h=600&fit=crop" },
+            { name: "Gaming", url: "https://images.unsplash.com/photo-1605901309584-818e25960a8f?w=600&h=600&fit=crop" },
+            { name: "Iron Man", url: "https://images.unsplash.com/photo-1626278664285-f796b9e966e8?w=600&h=600&fit=crop" },
+            { name: "Gaming Setup", url: "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=600&h=600&fit=crop" },
+            { name: "Superhero", url: "https://images.unsplash.com/photo-1612036782180-6f0b6cd846fe?w=600&h=600&fit=crop" }
+        ];
+
+        // Level configurations
+        const levelConfig = {
+            easy: { 1: 3, 2: 3, 3: 3 }, // All 3x3
+            medium: { 1: 4, 2: 5, 3: 5 }, // 4x4, 5x5, 5x5
+            hard: { 1: 6, 2: 7, 3: 8 } // 6x6, 7x7, 8x8
+        };
+
+        // === GAME STATE ===
+        const state = {
+            imageSrc: null,
+            difficulty: 'easy',
+            level: 1,
+            gridSize: 3,
+            mode: 'simple',
+            tiles: [],
+            placedTiles: [],
+            placedCount: 0,
+            aiProgress: 0,
+            moveHistory: []
+        };
+
+        // === AUDIO SYSTEM ===
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        
+        function playSound(type) {
+            if (audioCtx.state === 'suspended') audioCtx.resume();
+            const osc = audioCtx.createOscillator();
+            const gainNode = audioCtx.createGain();
+            osc.connect(gainNode);
+            gainNode.connect(audioCtx.destination);
+
+            if (type === 'snap') {
+                osc.type = 'sine';
+                osc.frequency.setValueAtTime(800, audioCtx.currentTime);
+                osc.frequency.exponentialRampToValueAtTime(400, audioCtx.currentTime + 0.15);
+                gainNode.gain.setValueAtTime(0.4, audioCtx.currentTime);
+                gainNode.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.15);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.15);
+            } else if (type === 'win') {
+                osc.type = 'triangle';
+                osc.frequency.setValueAtTime(500, audioCtx.currentTime);
+                osc.frequency.linearRampToValueAtTime(1000, audioCtx.currentTime + 0.3);
+                gainNode.gain.setValueAtTime(0.4, audioCtx.currentTime);
+                gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.6);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.6);
+            } else if (type === 'error') {
+                osc.type = 'sawtooth';
+                osc.frequency.setValueAtTime(200, audioCtx.currentTime);
+                gainNode.gain.setValueAtTime(0.2, audioCtx.currentTime);
+                gainNode.gain.linearRampToValueAtTime(0, audioCtx.currentTime + 0.2);
+                osc.start();
+                osc.stop(audioCtx.currentTime + 0.2);
+            }
+        }
+
+        // === DOM ELEMENTS ===
+        const screens = {
+            splash: document.getElementById('splash-screen'),
+            menu: document.getElementById('main-menu'),
+            game: document.getElementById('game-screen')
+        };
+        const gridEl = document.getElementById('puzzle-grid');
+        const inventoryEl = document.getElementById('inventory-container');
+        const imageGrid = document.getElementById('image-grid');
+        const compBar = document.getElementById('comp-bar-fill');
+        const compContainer = document.getElementById('comp-bar-container');
+
+        // === INITIALIZATION ===
+        function init() {
+            preloadedImages.forEach((img, index) => {
+                const div = document.createElement('div');
+                div.className = 'image-option rounded-lg overflow-hidden aspect-square';
+                div.innerHTML = `<img src="${img.url}" alt="${img.name}" onerror="this.parentElement.style.display='none'">`;
+                div.onclick = () => selectImage(img.url, div);
+                imageGrid.appendChild(div);
+            });
+            if (imageGrid.children[0]) {
+                selectImage(preloadedImages[0].url, imageGrid.children[0]);
+            }
+        }
+
+        function goToMainMenu() {
+            screens.splash.classList.add('hidden');
+            screens.menu.classList.remove('hidden');
+            screens.menu.classList.add('flex');
+        }
+
+        function selectImage(url, element) {
+            state.imageSrc = url;
+            document.querySelectorAll('.image-option').forEach(el => el.classList.remove('selected'));
+            if (element) element.classList.add('selected');
+        }
+
+        function selectDifficulty(diff, btn) {
+            state.difficulty = diff;
+            document.querySelectorAll('.level-btn').forEach((b, i) => {
+                if (i < 3) {
+                    b.classList.remove('active');
+                    if (diff === 'easy' && i === 0) b.classList.add('active');
+                    if (diff === 'medium' && i === 1) b.classList.add('active');
+                    if (diff === 'hard' && i === 2) b.classList.add('active');
+                }
+            });
+            
+            // Update level buttons text based on difficulty
+            const levelBtns = document.querySelectorAll('#level-buttons button');
+            levelBtns.forEach((btn, idx) => {
+                btn.classList.remove('active');
+                if (idx === 0) btn.classList.add('active');
+            });
+            state.level = 1;
+            state.gridSize = levelConfig[diff][1];
+        }
+
+        function selectLevel(lvl, btn) {
+            state.level = lvl;
+            document.querySelectorAll('#level-buttons button').forEach(b => b.classList.remove('active'));
+            btn.classList.add('active');
+            state.gridSize = levelConfig[state.difficulty][lvl];
+        }
+
+        function selectMode(m, card) {
+            state.mode = m;
+            document.querySelectorAll('.mode-card').forEach(c => {
+                c.classList.remove('border-blue-500');
+                c.classList.add('border-slate-600');
+            });
+            card.classList.remove('border-slate-600');
+            card.classList.add('border-blue-500');
+        }
+
+        function startGame() {
+            if (!state.imageSrc) {
+                state.imageSrc = preloadedImages[0].url;
+            }
+
+            screens.menu.classList.add('hidden');
+            screens.menu.classList.remove('flex');
+            screens.game.classList.remove('hidden');
+            screens.game.classList.add('flex');
+            
+            document.getElementById('current-level').textContent = state.level;
+
+            initPuzzle();
+            
+            if (state.mode === 'competitive') {
+                compContainer.classList.remove('hidden');
+                state.aiProgress = 0;
+                compBar.style.width = '0%';
+                
+                if (window.aiInterval) clearInterval(window.aiInterval);
+                window.aiInterval = setInterval(() => {
+                    if (state.placedCount < state.gridSize * state.gridSize) {
+                        state.aiProgress += 1;
+                        compBar.style.width = Math.min(state.aiProgress, 100) + '%';
+                        if (state.aiProgress >= 100) {
+                            clearInterval(window.aiInterval);
+                            document.getElementById('win-modal').classList.remove('hidden');
+                            document.getElementById('win-message').innerText = "AI ne jeet liya! Agli baar tez chalna.";
+                            playSound('error');
+                        }
+                    }
+                }, 1000);
+            }
+        }
+
+        function quitGame() {
+            screens.game.classList.add('hidden');
+            screens.game.classList.remove('flex');
+            screens.menu.classList.remove('hidden');
+            screens.menu.classList.add('flex');
+            document.getElementById('win-modal').classList.add('hidden');
+            compContainer.classList.add('hidden');
+        }
+
+        function nextLevel() {
+            document.getElementById('win-modal').classList.add('hidden');
+            if (state.level < 3) {
+                state.level++;
+                selectLevel(state.level, document.querySelectorAll('#level-buttons button')[state.level - 1]);
+                startGame();
+            } else {
+                quitGame();
+            }
+        }
+
+        function initPuzzle() {
+            gridEl.innerHTML = '';
+            inventoryEl.innerHTML = '';
+            state.tiles = [];
+            state.placedTiles = [];
+            state.placedCount = 0;
+            state.moveHistory = [];
+            
+            const size = state.gridSize;
+            
+            gridEl.style.display = 'grid';
+            gridEl.style.gridTemplateColumns = `repeat(${size}, 1fr)`;
+            gridEl.style.gridTemplateRows = `repeat(${size}, 1fr)`;
+            gridEl.style.gap = '2px';
+            gridEl.style.width = 'min(90vw, 90vh)';
+            gridEl.style.height = 'min(90vw, 90vh)';
+            gridEl.style.padding = '10px';
+            gridEl.style.boxSizing = 'border-box';
+
+            for (let r = 0; r < size; r++) {
+                for (let c = 0; c < size; c++) {
+                    const slot = document.createElement('div');
+                    slot.className = 'grid-slot w-full h-full';
+                    slot.dataset.row = r;
+                    slot.dataset.col = c;
+                    slot.onclick = () => handleSlotClick(slot);
+                    gridEl.appendChild(slot);
+                }
+            }
+
+            const totalTiles = size * size;
+            const positions = [];
+            for(let i = 0; i < totalTiles; i++) positions.push(i);
+            
+            for (let i = positions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [positions[i], positions[j]] = [positions[j], positions[i]];
+            }
+
+            positions.forEach((pos, index) => {
+                const r = Math.floor(pos / size);
+                const c = pos % size;
+                
+                const tile = document.createElement('div');
+                tile.className = 'puzzle-piece inventory-piece';
+                tile.style.width = `calc(100% / ${size})`;
+                tile.style.height = `calc(100% / ${size})`;
+                tile.style.backgroundImage = `url(${state.imageSrc})`;
+                tile.style.backgroundSize = `${size * 100}%`;
+                tile.style.backgroundPosition = `${(c / (size - 1)) * 100}% ${(r / (size - 1)) * 100}%`;
+                
+                tile.dataset.correctRow = r;
+                tile.dataset.correctCol = c;
+                tile.dataset.index = index;
+                
+                inventoryEl.appendChild(tile);
+                state.tiles.push(tile);
+            });
+        }
+
+        function handleSlotClick(slot) {
+            if (slot.querySelector('.puzzle-piece')) return;
+
+            const targetRow = parseInt(slot.dataset.row);
+            const targetCol = parseInt(slot.dataset.col);
+            
+            const correctTile = state.tiles.find(tile => {
+                return parseInt(tile.dataset.correctRow) === targetRow && 
+                       parseInt(tile.dataset.correctCol) === targetCol &&
+                       !tile.classList.contains('placed');
+            });
+
+            if (correctTile) {
+                state.moveHistory.push({ tile: correctTile, slot: slot });
+                placeTileInSlot(correctTile, slot);
+                playSound('snap');
+                checkWin();
+            }
+        }
+
+        function placeTileInSlot(tile, slot) {
+            tile.classList.add('placed');
+            tile.classList.add('snap-effect');
+            tile.classList.remove('inventory-piece');
+            tile.style.position = 'absolute';
+            tile.style.left = '0';
+            tile.style.top = '0';
+            tile.style.width = '100%';
+            tile.style.height = '100%';
+            tile.style.zIndex = '1';
+            tile.style.transform = 'none';
+            
+            slot.appendChild(tile);
+            state.placedTiles.push(tile);
+            state.placedCount++;
+        }
+
+        function checkWin() {
+            if (state.placedCount === state.gridSize * state.gridSize) {
+                setTimeout(() => {
+                    playSound('win');
+                    document.getElementById('win-modal').classList.remove('hidden');
+                    if (state.mode === 'competitive') {
+                        document.getElementById('win-message').innerText = "You beat the AI! Incredible speed!";
+                    } else {
+                        document.getElementById('win-message').innerText = "Mubarak ho! Puzzle complete ho gaya!";
+                    }
+                }, 300);
+            }
+        }
+
+        function undoLastMove() {
+            if (state.moveHistory.length > 0) {
+                const lastMove = state.moveHistory.pop();
+                const tile = lastMove.tile;
+                
+                tile.classList.remove('placed', 'snap-effect');
+                tile.classList.add('inventory-piece');
+                tile.style.position = 'absolute';
+                tile.style.left = '';
+                tile.style.top = '';
+                tile.style.width = '';
+                tile.style.height = '';
+                tile.style.zIndex = '';
+                
+                inventoryEl.appendChild(tile);
+                
+                const index = state.placedTiles.indexOf(tile);
+                if (index > -1) state.placedTiles.splice(index, 1);
+                state.placedCount--;
+                
+                playSound('error');
+            }
+        }
+
+        function resetAllPieces() {
+            state.tiles.forEach(tile => {
+                tile.classList.remove('placed', 'snap-effect');
+                tile.classList.add('inventory-piece');
+                tile.style.position = 'absolute';
+                tile.style.left = '';
+                tile.style.top = '';
+                tile.style.width = '';
+                tile.style.height = '';
+                tile.style.zIndex = '';
+                inventoryEl.appendChild(tile);
+            });
+            state.placedTiles = [];
+            state.placedCount = 0;
+            state.moveHistory = [];
+            playSound('error');
+        }
+
+        function useHelp() {
+            const slots = Array.from(document.querySelectorAll('.grid-slot'));
+            for (let slot of slots) {
+                if (!slot.querySelector('.puzzle-piece')) {
+                    handleSlotClick(slot);
+                    return;
+                }
+            }
+        }
+
+        init();
+    </script>
+</body>
+</html>
+
